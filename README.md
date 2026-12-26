@@ -7,7 +7,7 @@ For Ruby 2.7 or newer.
 Add this to your `Gemfile` and run `bundle install`:
 
 ```ruby
-gem "parinfinity", git: "https://github.com/par-infinity/parinfinity-ruby.git"
+gem "parinfinity"
 ```
 
 ## Use
