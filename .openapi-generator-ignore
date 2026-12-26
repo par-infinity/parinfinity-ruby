@@ -1,0 +1,17 @@
+# Handwritten or not needed: the generator leaves these alone
+README.md
+git_push.sh
+.travis.yml
+.gitlab-ci.yml
+.github/**
+parinfinity.gemspec
+Gemfile
+Rakefile
+.rubocop.yml
+.rspec
+lib/parinfinity/client.rb
+lib/parinfinity/webhooks.rb
+spec/**
+tests/**
+.gitignore
+LICENSE
