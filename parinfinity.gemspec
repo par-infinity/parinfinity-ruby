@@ -4,7 +4,11 @@ Gem::Specification.new do |s|
   s.name        = "parinfinity"
   s.version     = ParInfinity::VERSION
   s.authors     = ["PAR Infinity"]
-  s.homepage    = "https://par-infinity.com"
+  s.homepage    = "https://par-infinity.com/developers/sdks/"
+  s.metadata    = {
+    "documentation_uri" => "https://par-infinity.com/developers/api/",
+    "source_code_uri"   => "https://github.com/par-infinity/parinfinity-ruby"
+  }
   s.summary     = "Ruby SDK for the PAR Infinity CPaaS API"
   s.license     = "MIT"
   s.required_ruby_version = ">= 2.7"

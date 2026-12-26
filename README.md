@@ -2,6 +2,8 @@
 
 For Ruby 2.7 or newer.
 
+[SDK page](https://par-infinity.com/developers/sdks/) | [API reference](https://par-infinity.com/developers/api/)
+
 ## Install
 
 Add this to your `Gemfile` and run `bundle install`:
