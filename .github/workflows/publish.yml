@@ -1,0 +1,52 @@
+# Publishes to RubyGems when a version tag such as v0.1.0 is pushed.
+name: Publish
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@c04864c8440636611d91260c6d4f607989d5d39e # v1.351.0
+        with:
+          ruby-version: '3.4'
+      - name: The tag must match the package version
+        run: |
+          version=$(ruby -r ./lib/parinfinity/version.rb -e 'puts ParInfinity::VERSION')
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "Tag $GITHUB_REF_NAME, but the package is $version"; exit 1; }
+      - name: Build and try the package
+        run: |
+          mkdir dist
+          gem build parinfinity.gemspec --output dist/parinfinity.gem
+          gem install dist/parinfinity.gem
+          cd /tmp && ruby -e 'require "parinfinity/client"; ParInfinity::Client.new("x")'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: dist/
+          if-no-files-found: error
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+          path: dist
+      - uses: ruby/setup-ruby@c04864c8440636611d91260c6d4f607989d5d39e # v1.351.0
+        with:
+          ruby-version: '3.4'
+      - uses: rubygems/configure-rubygems-credentials@c6ca7f4bac0e29c9bde8eeae0a0a986b27efa05f # v2.2.0
+        with:
+          # only needed for the first version: the owner ID from the Pending Trusted Publishers page
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
+      - run: gem push dist/parinfinity.gem
