@@ -14,7 +14,7 @@ require 'date'
 require 'time'
 
 module ParInfinity
-  # Optional model settings. No other names are accepted.
+  # Optional model settings. They can also be given next to `model`, without `extra_args`. No other names are accepted.
   class ChatExtraArgs < ApiModelBase
     attr_accessor :temperature
 

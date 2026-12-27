@@ -8,12 +8,12 @@ API = ENV["FAKE_API"] || "http://127.0.0.1:8099"
 RUN = "ruby#{Process.clock_gettime(Process::CLOCK_REALTIME, :nanosecond)}"
 $passed = $failed = 0
 def test(name) yield; $passed += 1
-rescue StandardError, LoadError => e then $failed += 1; puts "FAIL #{name}: #{e.class} #{e.message[0, 400]} #{e.backtrace[0].split('/').last}" end
+rescue StandardError, ScriptError => e then $failed += 1; puts "FAIL #{name}: #{e.class} #{e.message[0, 400]} #{e.backtrace[0].split('/').last}" end
 def same(want, got) raise "want #{want.inspect} got #{got.inspect}" unless want == got end
 def fails(type, code = nil)
   yield
 rescue type => e then raise "code #{e.code}" if code && e.code != code; e
-else raise "no #{type}" end
+else raise ScriptError, "no #{type}" end
 def make(s, **o) ParInfinity::Client.new("test-key", host: "#{API}/#{RUN}/#{s}/api/v1", **o) end
 def calls(s) JSON.parse(Net::HTTP.get(URI("#{API}/#{RUN}/#{s}/_calls"))) end
 def sms(c) c.send_sms(to: "12025550123", message: "Hi", bind_name: "b", from: "12345") end
@@ -23,12 +23,12 @@ test("send, then a dead reused connection") do
   c = make("reused-drop"); same "acba1293an", sms(c).origination_message_id
   fails(ParInfinity::ResultUnknown) { sms(c) }
   got = calls("reused-drop"); same 2, got.size
-  same ["POST", "/api/v1/sms/send/", "test-key", "parinfinity-ruby/0.1.1"], got[0].values_at("method", "path", "auth", "agent")
+  same ["POST", "/api/v1/sms/send/", "test-key", "parinfinity-ruby/0.2.0"], got[0].values_at("method", "path", "auth", "agent")
   same({ "from" => "12345", "to" => "12025550123", "message" => "Hi", "bind_name" => "b" }, JSON.parse(got[0]["body"]))
 end
-ops = JSON.parse(Net::HTTP.get(URI("#{API}/_ops"))); same 51, ops.size
+ops = JSON.parse(Net::HTTP.get(URI("#{API}/_ops"))); same 61, ops.size
 ok = make("ok"); low = ->(s) { s.to_s.downcase.delete("_-") }
-areas = [ok.sms, ok.account, ok.numbers, ok.voice, ok.email, ok.whatsapp, ok.media, ok.flow, ok.ai]
+areas = [ok.sms, ok.account, ok.numbers, ok.voice, ok.email, ok.whatsapp, ok.rcs, ok.media, ok.flow, ok.ai]
 ops.each do |op|
   test(op["id"]) do
     area = areas.find { |a| a.public_methods(false).any? { |m| low.(m) == low.(op["id"]) } } or raise "no SDK method"
@@ -48,7 +48,7 @@ test("429") do
 end
 test("an upload is repeated whole after 429") do
   c = ParInfinity::Client.new("test-key", host: "#{API}/#{RUN}u/limited/api/v1")
-  c.ai.create_transcription("order-1042-summary", Tempfile.new.tap { |t| t.write("file-content"); t.flush }, "your-model")
+  c.ai.create_transcription(Tempfile.new.tap { |t| t.write("file-content"); t.flush }, "your-model", idempotency_key: "order-1042-summary")
 end
 %w[slow drop].each { |s| test("never repeats: #{s}") { fails(ParInfinity::ResultUnknown) { sms(make(s, timeout: 0.7)) }; same 1, calls(s).size } }
 test("errors") do
@@ -70,6 +70,28 @@ test("trunk update") do
   n.inbound_trunk_update("t", ParInfinity::UpdateInboundTrunkRequest.new(label: "New"))
   n.inbound_trunk_update("t", ParInfinity::UpdateInboundTrunkRequest.new(strip: 0, prefix: ""))
   same [{ "label" => "New" }, { "strip" => 0, "prefix" => "" }], calls("update").map { |c| JSON.parse(c["body"]) }
+end
+test("chat: text, images and AI errors") do
+  chat = lambda do |s, content|
+    make(s).ai.create_open_ai_chat_completion(ParInfinity::OpenAIChatRequest.new(model: "m", messages: [ParInfinity::ChatMessage.new(role: "user", content: content)]))
+  end
+  parts = JSON.parse('[{"type": "text", "text": "What is this?"}, {"type": "image_url", "image_url": {"url": "https://example.com/a.png"}}]')
+  objects = [ParInfinity::ChatContentPart.new(type: "text", text: "What is this?"),
+             ParInfinity::ChatContentPart.new(type: "image_url", image_url: ParInfinity::ChatContentPartImageUrl.new(url: "https://example.com/a.png"))]
+  ["Hello", parts, objects].each { |c| chat.("chat", c) }
+  same ["Hello", parts, parts], calls("chat").map { |c| JSON.parse(c["body"])["messages"][0]["content"] }
+  same "This model does not exist", fails(E_, 404) { chat.("ai-error", "Hello") }.reason
+  # The README says that these do not work. When this fails, they do: change the README.
+  q = { model: "m", stream: true, messages: [ParInfinity::ChatMessage.new(role: "user", content: "Hello")] }
+  fails(StandardError) { make("stream").ai.create_open_ai_chat_completion(ParInfinity::OpenAIChatRequest.new(q)) }
+  fails(StandardError) { make("stream").ai.create_chat_completion(ParInfinity::ChatCompletionRequest.new(q)) }
+  fails(StandardError) { make("text").ai.create_open_ai_transcription(Tempfile.new, "m", response_format: "text") }
+end
+test("RCS calendar button sends ISO times") do
+  at = Time.utc(2030, 1, 31, 10)
+  button = ParInfinity::RcsSuggestion.new(type: "calendar", text: "Add", title: "Visit", start_time: at, end_time: at + 3600)
+  make("rcs").rcs.send_rcs_message(ParInfinity::SendRcsMessageRequest.new(from: "my-agent", to: "12025550123", message_type: "text", traffic_type: "transaction", message: "Hi", suggestions: [button]))
+  same %w[2030-01-31T10:00:00Z 2030-01-31T11:00:00Z], JSON.parse(calls("rcs")[0]["body"])["suggestions"][0].values_at("start_time", "end_time")
 end
 test("recording") { same "ID3\x00\xff\r\n".b, make("recording").voice.get_call_recording("call-123").b }
 test("webhook") do

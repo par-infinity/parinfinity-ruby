@@ -25,7 +25,7 @@ puts sent.origination_message_id # a list for messages over 159 characters
 orders = client.numbers.inbound_orders(page_number: 1, page_size: 50).data
 ```
 
-Areas: `sms`, `account`, `numbers`, `voice`, `email`, `whatsapp`, `media`, `flow`, `ai`.
+Areas: `sms`, `account`, `numbers`, `voice`, `email`, `whatsapp`, `rcs`, `media`, `flow`, `ai`.
 
 Errors: `ParInfinity::ApiError` (`code`, `reason`), `ConnectionFailed`, `ResultUnknown`, `InvalidSignature`.
 
@@ -41,6 +41,16 @@ Webhooks: `ParInfinity::Webhooks.verify(secret, headers, raw_body)` with the raw
 - Keep the API key on your server, never in an app or web page.
 
 `bind_name` / `bindName` is the name of your SMS account in the portal. Every method is described in [docs](docs).
+
+## AI
+
+- Do not set `stream`, and do not use the plain text format for transcriptions: the SDK reads JSON answers only. The call raises an error after the API did the work, so it can be charged. To stream, use a library made for OpenAI with the base URL `https://api.par-infinity.com/api/v1/ai/openai`.
+- An answer can take longer than the usual 30 seconds: set `timeout` when you make the client.
+
+## Changed in 0.2.0
+
+- New: RCS messages, and the AI endpoints in the OpenAI format.
+- `create_transcription` and `create_chat_completion` take `idempotency_key:` as an option, because it is optional now. **Change your calls.**
 
 ## License
 

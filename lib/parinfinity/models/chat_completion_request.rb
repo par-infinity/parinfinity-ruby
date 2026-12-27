@@ -24,6 +24,9 @@ module ParInfinity
     # Most tokens the answer may have. The highest value is a limit of your account.
     attr_accessor :max_output_tokens
 
+    # `true`: the answer comes in parts, as server-sent events.
+    attr_accessor :stream
+
     attr_accessor :extra_args
 
     # Attribute mapping from ruby-style variable name to JSON key.
@@ -32,6 +35,7 @@ module ParInfinity
         :'model' => :'model',
         :'messages' => :'messages',
         :'max_output_tokens' => :'max_output_tokens',
+        :'stream' => :'stream',
         :'extra_args' => :'extra_args'
       }
     end
@@ -52,6 +56,7 @@ module ParInfinity
         :'model' => :'String',
         :'messages' => :'Array<ChatMessage>',
         :'max_output_tokens' => :'Integer',
+        :'stream' => :'Boolean',
         :'extra_args' => :'ChatExtraArgs'
       }
     end
@@ -104,6 +109,12 @@ module ParInfinity
 
       if attributes.key?(:'max_output_tokens')
         self.max_output_tokens = attributes[:'max_output_tokens']
+      end
+
+      if attributes.key?(:'stream')
+        self.stream = attributes[:'stream']
+      else
+        self.stream = false
       end
 
       if attributes.key?(:'extra_args')
@@ -201,6 +212,7 @@ module ParInfinity
           model == o.model &&
           messages == o.messages &&
           max_output_tokens == o.max_output_tokens &&
+          stream == o.stream &&
           extra_args == o.extra_args
     end
 
@@ -213,7 +225,7 @@ module ParInfinity
     # Calculates hash code according to all attributes.
     # @return [Integer] Hash code
     def hash
-      [model, messages, max_output_tokens, extra_args].hash
+      [model, messages, max_output_tokens, stream, extra_args].hash
     end
 
     # Builds the object from hash

@@ -1,6 +1,7 @@
 # Handwritten client on top of the generated code; not changed by regenerating.
 require "json"
 require "openssl"
+require "time"
 require "uri"
 require "parinfinity"
 require "parinfinity/webhooks"
@@ -19,7 +20,8 @@ module ParInfinity
   class ApiError
     # Why the API refused the request.
     def reason
-      JSON.parse(response_body.to_s).dig("error", "reason")
+      error = JSON.parse(response_body.to_s)["error"]
+      error["reason"] || error["message"] if error.is_a?(Hash) # AI errors have only a message
     rescue JSON::ParserError, TypeError
       nil
     end
@@ -29,7 +31,7 @@ module ParInfinity
   class Client
     DEFAULT_HOST = "https://api.par-infinity.com/api/v1".freeze
 
-    attr_reader :sms, :account, :numbers, :voice, :email, :whatsapp, :media, :flow, :ai
+    attr_reader :sms, :account, :numbers, :voice, :email, :whatsapp, :rcs, :media, :flow, :ai
 
     # timeout: seconds per request. max_retries: retries after 429 only. max_wait: longest wait for the rate limit in
     # seconds; a longer one is raised as the 429.
@@ -50,14 +52,15 @@ module ParInfinity
         c.return_binary_data = true
       end
       config.use(Transport, key: api_key, max_retries: max_retries, max_wait: max_wait)
-      http = ApiClient.new(config)
-      http.user_agent = "parinfinity-ruby/0.1.1"
+      http = Http.new(config)
+      http.user_agent = "parinfinity-ruby/0.2.0"
       @sms = SMSApi.new(http)
       @account = AccountApi.new(http)
       @numbers = NumbersApi.new(http)
       @voice = VoiceApi.new(http)
       @email = EmailApi.new(http)
       @whatsapp = WhatsAppApi.new(http)
+      @rcs = RCSApi.new(http)
       @media = MediaApi.new(http)
       @flow = FlowApi.new(http)
       @ai = AIApi.new(http)
@@ -78,6 +81,25 @@ module ParInfinity
       "#<ParInfinity::Client>"
     end
   end
+
+  # Sends times as 2026-01-31T10:00:00Z. The generated code sends 2026-01-31 10:00:00 UTC, which the API refuses.
+  class Http < ApiClient
+    def object_to_hash(obj)
+      iso(super)
+    end
+
+    private
+
+    def iso(value)
+      case value
+      when Hash then value.transform_values { |v| iso(v) }
+      when Array then value.map { |v| iso(v) }
+      when Time, DateTime then value.iso8601
+      else value
+      end
+    end
+  end
+  private_constant :Http
 
   class Transport < Faraday::Middleware
     NOT_SENT = [Errno::ECONNREFUSED, Errno::EHOSTUNREACH, Errno::ENETUNREACH, SocketError, Net::OpenTimeout].freeze

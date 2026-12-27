@@ -17,7 +17,7 @@ module ParInfinity
   class ChatMessage < ApiModelBase
     attr_accessor :role
 
-    # Text. May be null only for an `assistant` message with `tool_calls`.
+    # Text, or a list of parts (text and, for some models, images). May be null only for an `assistant` message with `tool_calls`.
     attr_accessor :content
 
     attr_accessor :tool_calls
@@ -71,7 +71,7 @@ module ParInfinity
     def self.openapi_types
       {
         :'role' => :'String',
-        :'content' => :'String',
+        :'content' => :'Object',
         :'tool_calls' => :'Array<Hash<String, Object>>',
         :'tool_call_id' => :'String'
       }

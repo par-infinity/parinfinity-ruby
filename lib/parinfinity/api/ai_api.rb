@@ -20,42 +20,38 @@ module ParInfinity
       @api_client = api_client
     end
     # Chat completion
-    # Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run. Streaming is not available: leave `stream` out. 
-    # @param idempotency_key [String] 8 to 128 characters, different for each new request.
+    # Send a conversation to a model and get its answer. The answer is in `result`.  Tools are never run by us: when the model wants one, `result` has the tool call for you to run.  With `stream` = `true` the answer is a list of server-sent events: `data:` with a part of the answer, at the end `event: settlement` and `data: [DONE]`; `event: error` if it fails.  For a library made for OpenAI, use **Chat completion (OpenAI format)**. 
     # @param chat_completion_request [ChatCompletionRequest] 
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
     # @return [AIRequest]
-    def create_chat_completion(idempotency_key, chat_completion_request, opts = {})
-      data, _status_code, _headers = create_chat_completion_with_http_info(idempotency_key, chat_completion_request, opts)
+    def create_chat_completion(chat_completion_request, opts = {})
+      data, _status_code, _headers = create_chat_completion_with_http_info(chat_completion_request, opts)
       data
     end
 
     # Chat completion
-    # Send a conversation to a model and get its answer. The answer is in &#x60;result&#x60;.  Tools are never run by us: when the model wants one, &#x60;result&#x60; has the tool call for you to run. Streaming is not available: leave &#x60;stream&#x60; out. 
-    # @param idempotency_key [String] 8 to 128 characters, different for each new request.
+    # Send a conversation to a model and get its answer. The answer is in &#x60;result&#x60;.  Tools are never run by us: when the model wants one, &#x60;result&#x60; has the tool call for you to run.  With &#x60;stream&#x60; &#x3D; &#x60;true&#x60; the answer is a list of server-sent events: &#x60;data:&#x60; with a part of the answer, at the end &#x60;event: settlement&#x60; and &#x60;data: [DONE]&#x60;; &#x60;event: error&#x60; if it fails.  For a library made for OpenAI, use **Chat completion (OpenAI format)**. 
     # @param chat_completion_request [ChatCompletionRequest] 
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
     # @return [Array<(AIRequest, Integer, Hash)>] AIRequest data, response status code and response headers
-    def create_chat_completion_with_http_info(idempotency_key, chat_completion_request, opts = {})
+    def create_chat_completion_with_http_info(chat_completion_request, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: AIApi.create_chat_completion ...'
       end
-      # verify the required parameter 'idempotency_key' is set
-      if @api_client.config.client_side_validation && idempotency_key.nil?
-        fail ArgumentError, "Missing the required parameter 'idempotency_key' when calling AIApi.create_chat_completion"
-      end
-      if @api_client.config.client_side_validation && idempotency_key.to_s.length > 128
-        fail ArgumentError, 'invalid value for "idempotency_key" when calling AIApi.create_chat_completion, the character length must be smaller than or equal to 128.'
-      end
-
-      if @api_client.config.client_side_validation && idempotency_key.to_s.length < 8
-        fail ArgumentError, 'invalid value for "idempotency_key" when calling AIApi.create_chat_completion, the character length must be greater than or equal to 8.'
-      end
-
       # verify the required parameter 'chat_completion_request' is set
       if @api_client.config.client_side_validation && chat_completion_request.nil?
         fail ArgumentError, "Missing the required parameter 'chat_completion_request' when calling AIApi.create_chat_completion"
       end
+      if @api_client.config.client_side_validation && !opts[:'idempotency_key'].nil? && opts[:'idempotency_key'].to_s.length > 128
+        fail ArgumentError, 'invalid value for "opts[:"idempotency_key"]" when calling AIApi.create_chat_completion, the character length must be smaller than or equal to 128.'
+      end
+
+      if @api_client.config.client_side_validation && !opts[:'idempotency_key'].nil? && opts[:'idempotency_key'].to_s.length < 8
+        fail ArgumentError, 'invalid value for "opts[:"idempotency_key"]" when calling AIApi.create_chat_completion, the character length must be greater than or equal to 8.'
+      end
+
       # resource path
       local_var_path = '/ai/chat/completions/'
 
@@ -71,7 +67,7 @@ module ParInfinity
       if !content_type.nil?
           header_params['Content-Type'] = content_type
       end
-      header_params[:'Idempotency-Key'] = idempotency_key
+      header_params[:'Idempotency-Key'] = opts[:'idempotency_key'] if !opts[:'idempotency_key'].nil?
 
       # form parameters
       form_params = opts[:form_params] || {}
@@ -102,45 +98,215 @@ module ParInfinity
       return data, status_code, headers
     end
 
+    # Chat completion (OpenAI format)
+    # The same service as **Chat completion**, with the request and answer of OpenAI, so that libraries and tools made for OpenAI work: set the base URL to `https://api.par-infinity.com/api/v1/ai/openai` and use your API key.  With `stream` = `true` the answer is a list of `data:` events with `chat.completion.chunk` objects, then `data: [DONE]`. Tools are never run by us: the answer has the tool call for you to run. 
+    # @param open_ai_chat_request [OpenAIChatRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+    # @return [OpenAIChatResponse]
+    def create_open_ai_chat_completion(open_ai_chat_request, opts = {})
+      data, _status_code, _headers = create_open_ai_chat_completion_with_http_info(open_ai_chat_request, opts)
+      data
+    end
+
+    # Chat completion (OpenAI format)
+    # The same service as **Chat completion**, with the request and answer of OpenAI, so that libraries and tools made for OpenAI work: set the base URL to &#x60;https://api.par-infinity.com/api/v1/ai/openai&#x60; and use your API key.  With &#x60;stream&#x60; &#x3D; &#x60;true&#x60; the answer is a list of &#x60;data:&#x60; events with &#x60;chat.completion.chunk&#x60; objects, then &#x60;data: [DONE]&#x60;. Tools are never run by us: the answer has the tool call for you to run. 
+    # @param open_ai_chat_request [OpenAIChatRequest] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+    # @return [Array<(OpenAIChatResponse, Integer, Hash)>] OpenAIChatResponse data, response status code and response headers
+    def create_open_ai_chat_completion_with_http_info(open_ai_chat_request, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AIApi.create_open_ai_chat_completion ...'
+      end
+      # verify the required parameter 'open_ai_chat_request' is set
+      if @api_client.config.client_side_validation && open_ai_chat_request.nil?
+        fail ArgumentError, "Missing the required parameter 'open_ai_chat_request' when calling AIApi.create_open_ai_chat_completion"
+      end
+      if @api_client.config.client_side_validation && !opts[:'idempotency_key'].nil? && opts[:'idempotency_key'].to_s.length > 128
+        fail ArgumentError, 'invalid value for "opts[:"idempotency_key"]" when calling AIApi.create_open_ai_chat_completion, the character length must be smaller than or equal to 128.'
+      end
+
+      if @api_client.config.client_side_validation && !opts[:'idempotency_key'].nil? && opts[:'idempotency_key'].to_s.length < 8
+        fail ArgumentError, 'invalid value for "opts[:"idempotency_key"]" when calling AIApi.create_open_ai_chat_completion, the character length must be greater than or equal to 8.'
+      end
+
+      # resource path
+      local_var_path = '/ai/openai/chat/completions/'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json', 'text/event-stream']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['application/json'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+      header_params[:'Idempotency-Key'] = opts[:'idempotency_key'] if !opts[:'idempotency_key'].nil?
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body] || @api_client.object_to_http_body(open_ai_chat_request)
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'OpenAIChatResponse'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['ApiKeyAuth']
+
+      new_options = opts.merge(
+        :operation => :"AIApi.create_open_ai_chat_completion",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AIApi#create_open_ai_chat_completion\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Transcribe audio (OpenAI format)
+    # Turn an audio file into text; the answer has the text. For long files, **Transcribe audio** can work in the background. 
+    # @param file [File] The audio file. Size and length are limited by your account.
+    # @param model [String] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+    # @option opts [String] :language 
+    # @option opts [String] :prompt 
+    # @option opts [Float] :temperature 
+    # @option opts [String] :response_format  (default to 'json')
+    # @return [OpenAITranscription]
+    def create_open_ai_transcription(file, model, opts = {})
+      data, _status_code, _headers = create_open_ai_transcription_with_http_info(file, model, opts)
+      data
+    end
+
+    # Transcribe audio (OpenAI format)
+    # Turn an audio file into text; the answer has the text. For long files, **Transcribe audio** can work in the background. 
+    # @param file [File] The audio file. Size and length are limited by your account.
+    # @param model [String] 
+    # @param [Hash] opts the optional parameters
+    # @option opts [String] :idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
+    # @option opts [String] :language 
+    # @option opts [String] :prompt 
+    # @option opts [Float] :temperature 
+    # @option opts [String] :response_format  (default to 'json')
+    # @return [Array<(OpenAITranscription, Integer, Hash)>] OpenAITranscription data, response status code and response headers
+    def create_open_ai_transcription_with_http_info(file, model, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AIApi.create_open_ai_transcription ...'
+      end
+      # verify the required parameter 'file' is set
+      if @api_client.config.client_side_validation && file.nil?
+        fail ArgumentError, "Missing the required parameter 'file' when calling AIApi.create_open_ai_transcription"
+      end
+      # verify the required parameter 'model' is set
+      if @api_client.config.client_side_validation && model.nil?
+        fail ArgumentError, "Missing the required parameter 'model' when calling AIApi.create_open_ai_transcription"
+      end
+      if @api_client.config.client_side_validation && !opts[:'idempotency_key'].nil? && opts[:'idempotency_key'].to_s.length > 128
+        fail ArgumentError, 'invalid value for "opts[:"idempotency_key"]" when calling AIApi.create_open_ai_transcription, the character length must be smaller than or equal to 128.'
+      end
+
+      if @api_client.config.client_side_validation && !opts[:'idempotency_key'].nil? && opts[:'idempotency_key'].to_s.length < 8
+        fail ArgumentError, 'invalid value for "opts[:"idempotency_key"]" when calling AIApi.create_open_ai_transcription, the character length must be greater than or equal to 8.'
+      end
+
+      allowable_values = ["json", "text", "verbose_json"]
+      if @api_client.config.client_side_validation && opts[:'response_format'] && !allowable_values.include?(opts[:'response_format'])
+        fail ArgumentError, "invalid value for \"response_format\", must be one of #{allowable_values}"
+      end
+      # resource path
+      local_var_path = '/ai/openai/audio/transcriptions/'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json', 'text/plain']) unless header_params['Accept']
+      # HTTP header 'Content-Type'
+      content_type = @api_client.select_header_content_type(['multipart/form-data'])
+      if !content_type.nil?
+          header_params['Content-Type'] = content_type
+      end
+      header_params[:'Idempotency-Key'] = opts[:'idempotency_key'] if !opts[:'idempotency_key'].nil?
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+      form_params['file'] = file
+      form_params['model'] = model
+      form_params['language'] = opts[:'language'] if !opts[:'language'].nil?
+      form_params['prompt'] = opts[:'prompt'] if !opts[:'prompt'].nil?
+      form_params['temperature'] = opts[:'temperature'] if !opts[:'temperature'].nil?
+      form_params['response_format'] = opts[:'response_format'] if !opts[:'response_format'].nil?
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'OpenAITranscription'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['ApiKeyAuth']
+
+      new_options = opts.merge(
+        :operation => :"AIApi.create_open_ai_transcription",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AIApi#create_open_ai_transcription\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
     # Transcribe audio
     # Turn an audio file into text. By default the file is queued and the answer is `202`: ask for the result with **Get an AI request**. With `async` = `false` the answer has the result. 
-    # @param idempotency_key [String] 8 to 128 characters, different for each new request.
     # @param file [File] The audio file. Size and length are limited by your account.
     # @param model [String] A model enabled for your account.
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
     # @option opts [String] :extra_args Optional JSON text with &#x60;language&#x60;, &#x60;prompt&#x60; or &#x60;temperature&#x60;.
     # @option opts [String] :async &#x60;false&#x60;: wait for the result. (default to 'true')
     # @return [AIRequest]
-    def create_transcription(idempotency_key, file, model, opts = {})
-      data, _status_code, _headers = create_transcription_with_http_info(idempotency_key, file, model, opts)
+    def create_transcription(file, model, opts = {})
+      data, _status_code, _headers = create_transcription_with_http_info(file, model, opts)
       data
     end
 
     # Transcribe audio
     # Turn an audio file into text. By default the file is queued and the answer is &#x60;202&#x60;: ask for the result with **Get an AI request**. With &#x60;async&#x60; &#x3D; &#x60;false&#x60; the answer has the result. 
-    # @param idempotency_key [String] 8 to 128 characters, different for each new request.
     # @param file [File] The audio file. Size and length are limited by your account.
     # @param model [String] A model enabled for your account.
     # @param [Hash] opts the optional parameters
+    # @option opts [String] :idempotency_key Optional, 8 to 128 characters, different for each new request. A repeat with the same key gets the first answer and is charged once.
     # @option opts [String] :extra_args Optional JSON text with &#x60;language&#x60;, &#x60;prompt&#x60; or &#x60;temperature&#x60;.
     # @option opts [String] :async &#x60;false&#x60;: wait for the result. (default to 'true')
     # @return [Array<(AIRequest, Integer, Hash)>] AIRequest data, response status code and response headers
-    def create_transcription_with_http_info(idempotency_key, file, model, opts = {})
+    def create_transcription_with_http_info(file, model, opts = {})
       if @api_client.config.debugging
         @api_client.config.logger.debug 'Calling API: AIApi.create_transcription ...'
       end
-      # verify the required parameter 'idempotency_key' is set
-      if @api_client.config.client_side_validation && idempotency_key.nil?
-        fail ArgumentError, "Missing the required parameter 'idempotency_key' when calling AIApi.create_transcription"
-      end
-      if @api_client.config.client_side_validation && idempotency_key.to_s.length > 128
-        fail ArgumentError, 'invalid value for "idempotency_key" when calling AIApi.create_transcription, the character length must be smaller than or equal to 128.'
-      end
-
-      if @api_client.config.client_side_validation && idempotency_key.to_s.length < 8
-        fail ArgumentError, 'invalid value for "idempotency_key" when calling AIApi.create_transcription, the character length must be greater than or equal to 8.'
-      end
-
       # verify the required parameter 'file' is set
       if @api_client.config.client_side_validation && file.nil?
         fail ArgumentError, "Missing the required parameter 'file' when calling AIApi.create_transcription"
@@ -149,6 +315,14 @@ module ParInfinity
       if @api_client.config.client_side_validation && model.nil?
         fail ArgumentError, "Missing the required parameter 'model' when calling AIApi.create_transcription"
       end
+      if @api_client.config.client_side_validation && !opts[:'idempotency_key'].nil? && opts[:'idempotency_key'].to_s.length > 128
+        fail ArgumentError, 'invalid value for "opts[:"idempotency_key"]" when calling AIApi.create_transcription, the character length must be smaller than or equal to 128.'
+      end
+
+      if @api_client.config.client_side_validation && !opts[:'idempotency_key'].nil? && opts[:'idempotency_key'].to_s.length < 8
+        fail ArgumentError, 'invalid value for "opts[:"idempotency_key"]" when calling AIApi.create_transcription, the character length must be greater than or equal to 8.'
+      end
+
       allowable_values = ["true", "false"]
       if @api_client.config.client_side_validation && opts[:'async'] && !allowable_values.include?(opts[:'async'])
         fail ArgumentError, "invalid value for \"async\", must be one of #{allowable_values}"
@@ -168,7 +342,7 @@ module ParInfinity
       if !content_type.nil?
           header_params['Content-Type'] = content_type
       end
-      header_params[:'Idempotency-Key'] = idempotency_key
+      header_params[:'Idempotency-Key'] = opts[:'idempotency_key'] if !opts[:'idempotency_key'].nil?
 
       # form parameters
       form_params = opts[:form_params] || {}
@@ -199,6 +373,69 @@ module ParInfinity
       data, status_code, headers = @api_client.call_api(:POST, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AIApi#create_transcription\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # Get a model (OpenAI format)
+    # One model your account can use. 
+    # @param model_id [String] 
+    # @param [Hash] opts the optional parameters
+    # @return [AIModel]
+    def get_ai_model(model_id, opts = {})
+      data, _status_code, _headers = get_ai_model_with_http_info(model_id, opts)
+      data
+    end
+
+    # Get a model (OpenAI format)
+    # One model your account can use. 
+    # @param model_id [String] 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(AIModel, Integer, Hash)>] AIModel data, response status code and response headers
+    def get_ai_model_with_http_info(model_id, opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AIApi.get_ai_model ...'
+      end
+      # verify the required parameter 'model_id' is set
+      if @api_client.config.client_side_validation && model_id.nil?
+        fail ArgumentError, "Missing the required parameter 'model_id' when calling AIApi.get_ai_model"
+      end
+      # resource path
+      local_var_path = '/ai/openai/models/{model_id}/'.sub('{model_id}', CGI.escape(model_id.to_s))
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'AIModel'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['ApiKeyAuth']
+
+      new_options = opts.merge(
+        :operation => :"AIApi.get_ai_model",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AIApi#get_ai_model\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
@@ -262,6 +499,63 @@ module ParInfinity
       data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
       if @api_client.config.debugging
         @api_client.config.logger.debug "API called: AIApi#get_ai_request\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
+      end
+      return data, status_code, headers
+    end
+
+    # List models (OpenAI format)
+    # The models your account can use now. 
+    # @param [Hash] opts the optional parameters
+    # @return [AIModelList]
+    def list_ai_models(opts = {})
+      data, _status_code, _headers = list_ai_models_with_http_info(opts)
+      data
+    end
+
+    # List models (OpenAI format)
+    # The models your account can use now. 
+    # @param [Hash] opts the optional parameters
+    # @return [Array<(AIModelList, Integer, Hash)>] AIModelList data, response status code and response headers
+    def list_ai_models_with_http_info(opts = {})
+      if @api_client.config.debugging
+        @api_client.config.logger.debug 'Calling API: AIApi.list_ai_models ...'
+      end
+      # resource path
+      local_var_path = '/ai/openai/models/'
+
+      # query parameters
+      query_params = opts[:query_params] || {}
+
+      # header parameters
+      header_params = opts[:header_params] || {}
+      # HTTP header 'Accept' (if needed)
+      header_params['Accept'] = @api_client.select_header_accept(['application/json']) unless header_params['Accept']
+
+      # form parameters
+      form_params = opts[:form_params] || {}
+
+      # http body (model)
+      post_body = opts[:debug_body]
+
+      # return_type
+      return_type = opts[:debug_return_type] || 'AIModelList'
+
+      # auth_names
+      auth_names = opts[:debug_auth_names] || ['ApiKeyAuth']
+
+      new_options = opts.merge(
+        :operation => :"AIApi.list_ai_models",
+        :header_params => header_params,
+        :query_params => query_params,
+        :form_params => form_params,
+        :body => post_body,
+        :auth_names => auth_names,
+        :return_type => return_type
+      )
+
+      data, status_code, headers = @api_client.call_api(:GET, local_var_path, new_options)
+      if @api_client.config.debugging
+        @api_client.config.logger.debug "API called: AIApi#list_ai_models\nData: #{data.inspect}\nStatus code: #{status_code}\nHeaders: #{headers}"
       end
       return data, status_code, headers
     end
