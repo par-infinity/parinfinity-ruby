@@ -18,7 +18,7 @@
 | **filename** | **String** | File name shown for a document. | [optional] |
 | **template_id** | **String** | Required for &#x60;template&#x60;. | [optional] |
 | **header_variable** | **String** |  | [optional] |
-| **body_variables** | **String** | Values of the template text, in order, separated by commas. | [optional] |
+| **body_variables** | **String** | Values of the template text, in order, separated by commas. For a template with named variables: in the order the names first appear in the text. | [optional] |
 | **url_variable** | **String** |  | [optional] |
 | **interactive_id** | **String** | Required for &#x60;interactive&#x60;. | [optional] |
 | **replied_by** | **String** | Optional. A name to store with the message. | [optional] |

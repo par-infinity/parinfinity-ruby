@@ -53,7 +53,7 @@ module ParInfinity
 
     attr_accessor :header_variable
 
-    # Values of the template text, in order, separated by commas.
+    # Values of the template text, in order, separated by commas. For a template with named variables: in the order the names first appear in the text.
     attr_accessor :body_variables
 
     attr_accessor :url_variable

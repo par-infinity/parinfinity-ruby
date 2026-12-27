@@ -51,7 +51,7 @@ module ParInfinity
       end
       config.use(Transport, key: api_key, max_retries: max_retries, max_wait: max_wait)
       http = ApiClient.new(config)
-      http.user_agent = "parinfinity-ruby/0.1.0"
+      http.user_agent = "parinfinity-ruby/0.1.1"
       @sms = SMSApi.new(http)
       @account = AccountApi.new(http)
       @numbers = NumbersApi.new(http)
