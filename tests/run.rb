@@ -23,7 +23,7 @@ test("send, then a dead reused connection") do
   c = make("reused-drop"); same "acba1293an", sms(c).origination_message_id
   fails(ParInfinity::ResultUnknown) { sms(c) }
   got = calls("reused-drop"); same 2, got.size
-  same ["POST", "/api/v1/sms/send/", "test-key", "parinfinity-ruby/0.2.0"], got[0].values_at("method", "path", "auth", "agent")
+  same ["POST", "/api/v1/sms/send/", "test-key", "parinfinity-ruby/0.2.1"], got[0].values_at("method", "path", "auth", "agent")
   same({ "from" => "12345", "to" => "12025550123", "message" => "Hi", "bind_name" => "b" }, JSON.parse(got[0]["body"]))
 end
 ops = JSON.parse(Net::HTTP.get(URI("#{API}/_ops"))); same 61, ops.size
